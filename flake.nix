@@ -10,30 +10,8 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-
-        superbowl-service = pkgs.buildGoModule {
-          pname = "superbowl-service";
-          version = "0.1.0";
-          src = ./.;
-          vendorHash = null; # No third-party dependencies (standard library only).
-          subPackages = [ "cmd/superbowl" ];
-
-          postInstall = ''
-            mv $out/bin/superbowl $out/bin/superbowl-service
-          '';
-        };
       in
       {
-        packages = {
-          default = superbowl-service;
-          superbowl-service = superbowl-service;
-        };
-
-        apps.default = {
-          type = "app";
-          program = "${superbowl-service}/bin/superbowl-service";
-        };
-
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
             go_1_23
