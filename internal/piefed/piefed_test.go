@@ -59,6 +59,32 @@ func TestSelectRandomImageNoCandidates(t *testing.T) {
 	}
 }
 
+func TestSelectBestImagePicksHighestScore(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
+		{ID: 2, URL: "https://x/nsfw.jpg", NSFW: true, Score: 999},
+		{ID: 3, URL: "https://x/article", PostType: "Link", Score: 999},
+		{ID: 4, URL: "https://x/owl2.png", Score: 42},
+	}
+	got, err := SelectBestImage(posts)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.ID != 4 {
+		t.Fatalf("got post id %d, want 4", got.ID)
+	}
+}
+
+func TestSelectBestImageNoCandidates(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/nsfw.jpg", NSFW: true},
+		{ID: 2, URL: "https://x/article", PostType: "Link"},
+	}
+	if _, err := SelectBestImage(posts); err == nil {
+		t.Fatal("expected error when no candidates")
+	}
+}
+
 func TestFetchPostsPaginates(t *testing.T) {
 	// Server returns 50 posts on page 1, 10 on page 2, then empty.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -34,6 +34,7 @@ type Post struct {
 	NSFW     bool
 	PostType string
 	APID     string
+	Score    int
 }
 
 // IsImage reports whether this post points at an image we can render in a card.
@@ -89,6 +90,9 @@ type apiResponse struct {
 		Creator struct {
 			UserName string `json:"user_name"`
 		} `json:"creator"`
+		Counts struct {
+			Score int `json:"score"`
+		} `json:"counts"`
 	} `json:"posts"`
 }
 
@@ -140,6 +144,7 @@ func (c *Client) FetchPosts(ctx context.Context, community, sort string, limit i
 				NSFW:     raw.Post.NSFW,
 				PostType: raw.Post.PostType,
 				APID:     raw.Post.APID,
+				Score:    raw.Counts.Score,
 			})
 		}
 
@@ -186,4 +191,24 @@ func SelectRandomImage(posts []Post, rng *rand.Rand) (Post, error) {
 		idx = rand.Intn(len(candidates))
 	}
 	return candidates[idx], nil
+}
+
+// SelectBestImage picks the highest-scoring non-NSFW image post from posts.
+// Returns an error if no suitable post is available.
+func SelectBestImage(posts []Post) (Post, error) {
+	var best Post
+	found := false
+	for _, p := range posts {
+		if !p.IsImage() || p.NSFW {
+			continue
+		}
+		if !found || p.Score > best.Score {
+			best = p
+			found = true
+		}
+	}
+	if !found {
+		return Post{}, fmt.Errorf("no non-NSFW image posts found in the fetched page")
+	}
+	return best, nil
 }
