@@ -44,7 +44,7 @@ func TestRunSmoke(t *testing.T) {
 		Sort:            "Hot",
 		FetchLimit:      50,
 		CardTitle:       "Good morning",
-		CardAuthor:      "superbowl",
+		CardText:        "superbowl",
 	}
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
@@ -78,7 +78,7 @@ func TestRunDryRunDoesNotPost(t *testing.T) {
 		Sort:       "Hot",
 		FetchLimit: 50,
 		CardTitle:  "Good morning",
-		CardAuthor: "superbowl",
+		CardText:   "superbowl",
 		DryRun:     true,
 	}
 

@@ -28,7 +28,7 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	}
 	logger.Info("fetched posts", "count", len(posts))
 
-	post, err := piefed.SelectRandomImage(posts, nil)
+	post, err := piefed.SelectBestImage(posts)
 	if err != nil {
 		return err
 	}
@@ -36,9 +36,9 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	if title == "" {
 		title = "(no title)"
 	}
-	logger.Info("selected post", "id", post.ID, "title", title)
+	logger.Info("selected post", "id", post.ID, "title", title, "score", post.Score)
 
-	payload := teams.BuildCard(post, cfg.CardTitle, cfg.CardAuthor)
+	payload := teams.BuildCard(post, cfg.CardTitle, cfg.CardText)
 
 	if cfg.DryRun {
 		logger.Info("dry run — not posting")

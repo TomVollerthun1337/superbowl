@@ -31,7 +31,7 @@ func TestBuildCardStructure(t *testing.T) {
 		"AdaptiveCard",
 		"https://x/owl.jpg",
 		"Good morning",
-		"Author: superbowl",
+		"superbowl",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("payload missing %q", want)

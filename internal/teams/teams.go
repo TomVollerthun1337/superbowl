@@ -18,8 +18,8 @@ const requestTimeout = 20 * time.Second
 const adaptiveCardContentType = "application/vnd.microsoft.card.adaptive"
 
 // BuildCard builds the Teams message payload (an Adaptive Card attachment).
-// The card shows a fixed greeting title, the owl image, and the author label.
-func BuildCard(post piefed.Post, title, author string) map[string]any {
+// The card shows a fixed greeting title, the owl image, and the given text label.
+func BuildCard(post piefed.Post, title, text string) map[string]any {
 	altText := post.Title
 	if altText == "" {
 		altText = "A superb owl"
@@ -41,7 +41,7 @@ func BuildCard(post piefed.Post, title, author string) map[string]any {
 		},
 		{
 			"type":     "TextBlock",
-			"text":     fmt.Sprintf("Author: %s", author),
+			"text":     text,
 			"isSubtle": true,
 			"spacing":  "Small",
 			"wrap":     true,

@@ -14,7 +14,7 @@ const (
 	DefaultSort       = "Hot"
 	DefaultFetchLimit = 200
 	DefaultCardTitle  = "Good morning"
-	DefaultCardAuthor = "superbowl"
+	DefaultCardText   = "Ich bin jetzt im Zoom"
 )
 
 // Config holds the resolved configuration for a single run.
@@ -25,7 +25,7 @@ type Config struct {
 	Sort            string
 	FetchLimit      int
 	CardTitle       string
-	CardAuthor      string
+	CardText        string
 	DryRun          bool
 }
 
@@ -52,7 +52,7 @@ func FromEnv(lookup func(string) (string, bool)) (Config, error) {
 		Sort:            strings.TrimSpace(get(lookup, "SUPERBOWL_SORT", DefaultSort)),
 		FetchLimit:      fetchLimit,
 		CardTitle:       strings.TrimSpace(get(lookup, "SUPERBOWL_CARD_TITLE", DefaultCardTitle)),
-		CardAuthor:      strings.TrimSpace(get(lookup, "SUPERBOWL_CARD_AUTHOR", DefaultCardAuthor)),
+		CardText:        strings.TrimSpace(get(lookup, "SUPERBOWL_CARD_TEXT", DefaultCardText)),
 		DryRun:          dryRun,
 	}, nil
 }

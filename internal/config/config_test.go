@@ -65,7 +65,7 @@ func TestFromEnvInvalidFetchLimit(t *testing.T) {
 	cases := []string{"abc", "0", "-5"}
 	for _, value := range cases {
 		_, err := FromEnv(lookupFromMap(map[string]string{
-			"SUPERBOWL_DRY_RUN":    "1",
+			"SUPERBOWL_DRY_RUN":     "1",
 			"SUPERBOWL_FETCH_LIMIT": value,
 		}))
 		if err == nil {
