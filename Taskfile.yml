@@ -1,0 +1,58 @@
+version: "3"
+
+vars:
+  PKG: ./cmd/superbowl
+  BIN: bin/superbowl
+
+tasks:
+  default:
+    desc: Run the service
+    cmds:
+      - task: run
+
+  run:
+    desc: Run the service
+    cmds:
+      - go run {{.PKG}}
+
+  build:
+    desc: Build the binary into ./bin
+    cmds:
+      - go build -o {{.BIN}} {{.PKG}}
+
+  test:
+    desc: Run all tests
+    cmds:
+      - go test ./...
+
+  test:cover:
+    desc: Run tests with coverage report
+    cmds:
+      - go test -cover ./...
+
+  lint:
+    desc: Run golangci-lint
+    cmds:
+      - golangci-lint run ./...
+
+  fmt:
+    desc: Format code with goimports
+    cmds:
+      - goimports -w .
+
+  tidy:
+    desc: Tidy go modules
+    cmds:
+      - go mod tidy
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf bin
+
+  check:
+    desc: Run fmt, lint and test
+    cmds:
+      - task: fmt
+      - task: lint
+      - task: test

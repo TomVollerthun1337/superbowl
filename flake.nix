@@ -19,13 +19,18 @@
             gotools        # goimports, godoc, etc.
             golangci-lint
             delve          # debugger
+            go-task        # task runner (Taskfile.yml)
           ];
 
           shellHook = ''
             echo "superbowl-service Go dev environment"
             echo "Go $(go version | awk '{print $3}')"
-            echo "  run:   go run ./cmd/superbowl"
-            echo "  test:  go test ./..."
+            echo "  run:   task run"
+            echo "  build: task build"
+            echo "  test:  task test"
+            echo "  lint:  task lint"
+            echo "  check: task check"
+            echo "  (task --list for all)"
           '';
         };
       });
