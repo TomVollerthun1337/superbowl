@@ -5,16 +5,19 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Defaults for optional configuration values.
 const (
-	DefaultInstance   = "https://piefed.social"
-	DefaultCommunity  = "superbowl@lemmy.world"
-	DefaultSort       = "Hot"
-	DefaultFetchLimit = 200
-	DefaultCardTitle  = "Good morning"
-	DefaultCardText   = "Ich bin jetzt im Zoom"
+	DefaultInstance    = "https://piefed.social"
+	DefaultCommunity   = "superbowl@lemmy.world"
+	DefaultSort        = "Hot"
+	DefaultFetchLimit  = 200
+	DefaultCardTitle   = "Good morning"
+	DefaultCardText    = "Ich bin jetzt im Zoom"
+	DefaultHistoryPath = "superbowl-history.json"
+	DefaultDedupWindow = 7 * 24 * time.Hour
 )
 
 // Config holds the resolved configuration for a single run.
@@ -26,6 +29,8 @@ type Config struct {
 	FetchLimit      int
 	CardTitle       string
 	CardText        string
+	HistoryPath     string
+	DedupWindow     time.Duration
 	DryRun          bool
 }
 
@@ -45,6 +50,13 @@ func FromEnv(lookup func(string) (string, bool)) (Config, error) {
 		return Config{}, err
 	}
 
+	dedupWindow, err := parsePositiveDuration(
+		get(lookup, "SUPERBOWL_DEDUP_WINDOW", ""), DefaultDedupWindow, "SUPERBOWL_DEDUP_WINDOW",
+	)
+	if err != nil {
+		return Config{}, err
+	}
+
 	return Config{
 		TeamsWebhookURL: webhook,
 		Instance:        strings.TrimRight(strings.TrimSpace(get(lookup, "SUPERBOWL_INSTANCE", DefaultInstance)), "/"),
@@ -53,6 +65,8 @@ func FromEnv(lookup func(string) (string, bool)) (Config, error) {
 		FetchLimit:      fetchLimit,
 		CardTitle:       strings.TrimSpace(get(lookup, "SUPERBOWL_CARD_TITLE", DefaultCardTitle)),
 		CardText:        strings.TrimSpace(get(lookup, "SUPERBOWL_CARD_TEXT", DefaultCardText)),
+		HistoryPath:     strings.TrimSpace(get(lookup, "SUPERBOWL_HISTORY_PATH", DefaultHistoryPath)),
+		DedupWindow:     dedupWindow,
 		DryRun:          dryRun,
 	}, nil
 }
@@ -84,6 +98,21 @@ func parsePositiveInt(value string, fallback int, name string) (int, error) {
 	}
 	if parsed <= 0 {
 		return 0, fmt.Errorf("%s must be a positive integer, got %d", name, parsed)
+	}
+	return parsed, nil
+}
+
+func parsePositiveDuration(value string, fallback time.Duration, name string) (time.Duration, error) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return fallback, nil
+	}
+	parsed, err := time.ParseDuration(value)
+	if err != nil {
+		return 0, fmt.Errorf("%s must be a Go duration (e.g. 168h), got %q", name, value)
+	}
+	if parsed <= 0 {
+		return 0, fmt.Errorf("%s must be a positive duration, got %s", name, parsed)
 	}
 	return parsed, nil
 }

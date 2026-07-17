@@ -196,10 +196,17 @@ func SelectRandomImage(posts []Post, rng *rand.Rand) (Post, error) {
 // SelectBestImage picks the highest-scoring non-NSFW image post from posts.
 // Returns an error if no suitable post is available.
 func SelectBestImage(posts []Post) (Post, error) {
+	return SelectBestImageExcluding(posts, nil)
+}
+
+// SelectBestImageExcluding picks the highest-scoring non-NSFW image post from
+// posts, skipping any post whose ID is present in exclude. exclude may be nil.
+// Returns an error if no suitable post is available.
+func SelectBestImageExcluding(posts []Post, exclude map[int]bool) (Post, error) {
 	var best Post
 	found := false
 	for _, p := range posts {
-		if !p.IsImage() || p.NSFW {
+		if !p.IsImage() || p.NSFW || exclude[p.ID] {
 			continue
 		}
 		if !found || p.Score > best.Score {

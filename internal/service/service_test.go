@@ -7,8 +7,10 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/otto-ec/superbowl-service/internal/config"
 )
@@ -45,6 +47,8 @@ func TestRunSmoke(t *testing.T) {
 		FetchLimit:      50,
 		CardTitle:       "Good morning",
 		CardText:        "superbowl",
+		HistoryPath:     filepath.Join(t.TempDir(), "history.json"),
+		DedupWindow:     7 * 24 * time.Hour,
 	}
 
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))

@@ -85,6 +85,30 @@ func TestSelectBestImageNoCandidates(t *testing.T) {
 	}
 }
 
+func TestSelectBestImageExcludingSkipsExcludedIDs(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
+		{ID: 4, URL: "https://x/owl2.png", Score: 42},
+	}
+	got, err := SelectBestImageExcluding(posts, map[int]bool{4: true})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.ID != 1 {
+		t.Fatalf("got post id %d, want 1 (id 4 excluded)", got.ID)
+	}
+}
+
+func TestSelectBestImageExcludingAllCandidates(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
+		{ID: 4, URL: "https://x/owl2.png", Score: 42},
+	}
+	if _, err := SelectBestImageExcluding(posts, map[int]bool{1: true, 4: true}); err == nil {
+		t.Fatal("expected error when all candidates excluded")
+	}
+}
+
 func TestFetchPostsPaginates(t *testing.T) {
 	// Server returns 50 posts on page 1, 10 on page 2, then empty.
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
