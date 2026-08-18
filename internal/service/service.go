@@ -37,13 +37,13 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	}
 	recent := hist.RecentIDs(now, cfg.DedupWindow)
 
-	post, err := piefed.SelectBestImageExcluding(posts, recent)
+	post, err := piefed.SelectFirstImageExcluding(posts, recent)
 	if err != nil {
-		logger.Warn("no fresh image posts after excluding recent history; falling back to best available",
+		logger.Warn("no fresh image posts after excluding recent history; falling back to first available",
 			"excluded", len(recent),
 			"window", cfg.DedupWindow.String(),
 		)
-		post, err = piefed.SelectBestImage(posts)
+		post, err = piefed.SelectFirstImage(posts)
 		if err != nil {
 			return err
 		}

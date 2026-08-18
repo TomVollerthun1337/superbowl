@@ -59,52 +59,52 @@ func TestSelectRandomImageNoCandidates(t *testing.T) {
 	}
 }
 
-func TestSelectBestImagePicksHighestScore(t *testing.T) {
+func TestSelectFirstImagePicksFirstEligible(t *testing.T) {
 	posts := []Post{
 		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
 		{ID: 2, URL: "https://x/nsfw.jpg", NSFW: true, Score: 999},
 		{ID: 3, URL: "https://x/article", PostType: "Link", Score: 999},
 		{ID: 4, URL: "https://x/owl2.png", Score: 42},
 	}
-	got, err := SelectBestImage(posts)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if got.ID != 4 {
-		t.Fatalf("got post id %d, want 4", got.ID)
-	}
-}
-
-func TestSelectBestImageNoCandidates(t *testing.T) {
-	posts := []Post{
-		{ID: 1, URL: "https://x/nsfw.jpg", NSFW: true},
-		{ID: 2, URL: "https://x/article", PostType: "Link"},
-	}
-	if _, err := SelectBestImage(posts); err == nil {
-		t.Fatal("expected error when no candidates")
-	}
-}
-
-func TestSelectBestImageExcludingSkipsExcludedIDs(t *testing.T) {
-	posts := []Post{
-		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
-		{ID: 4, URL: "https://x/owl2.png", Score: 42},
-	}
-	got, err := SelectBestImageExcluding(posts, map[int]bool{4: true})
+	got, err := SelectFirstImage(posts)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if got.ID != 1 {
-		t.Fatalf("got post id %d, want 1 (id 4 excluded)", got.ID)
+		t.Fatalf("got post id %d, want 1 (first eligible in input order)", got.ID)
 	}
 }
 
-func TestSelectBestImageExcludingAllCandidates(t *testing.T) {
+func TestSelectFirstImageNoCandidates(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/nsfw.jpg", NSFW: true},
+		{ID: 2, URL: "https://x/article", PostType: "Link"},
+	}
+	if _, err := SelectFirstImage(posts); err == nil {
+		t.Fatal("expected error when no candidates")
+	}
+}
+
+func TestSelectFirstImageExcludingSkipsExcludedIDs(t *testing.T) {
 	posts := []Post{
 		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
 		{ID: 4, URL: "https://x/owl2.png", Score: 42},
 	}
-	if _, err := SelectBestImageExcluding(posts, map[int]bool{1: true, 4: true}); err == nil {
+	got, err := SelectFirstImageExcluding(posts, map[int]bool{1: true})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got.ID != 4 {
+		t.Fatalf("got post id %d, want 4 (id 1 excluded)", got.ID)
+	}
+}
+
+func TestSelectFirstImageExcludingAllCandidates(t *testing.T) {
+	posts := []Post{
+		{ID: 1, URL: "https://x/owl.jpg", Score: 5},
+		{ID: 4, URL: "https://x/owl2.png", Score: 42},
+	}
+	if _, err := SelectFirstImageExcluding(posts, map[int]bool{1: true, 4: true}); err == nil {
 		t.Fatal("expected error when all candidates excluded")
 	}
 }

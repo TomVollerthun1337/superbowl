@@ -17,7 +17,7 @@ const (
 	DefaultCardTitle   = "Good morning"
 	DefaultCardText    = "Ich bin jetzt im Zoom"
 	DefaultHistoryPath = "superbowl-history.json"
-	DefaultDedupWindow = 7 * 24 * time.Hour
+	DefaultDedupWindow = 90 * 24 * time.Hour
 )
 
 // Config holds the resolved configuration for a single run.

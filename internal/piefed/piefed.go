@@ -193,29 +193,24 @@ func SelectRandomImage(posts []Post, rng *rand.Rand) (Post, error) {
 	return candidates[idx], nil
 }
 
-// SelectBestImage picks the highest-scoring non-NSFW image post from posts.
-// Returns an error if no suitable post is available.
-func SelectBestImage(posts []Post) (Post, error) {
-	return SelectBestImageExcluding(posts, nil)
+// SelectFirstImage picks the first non-NSFW image post from posts, preserving
+// input order. Returns an error if no suitable post is available.
+func SelectFirstImage(posts []Post) (Post, error) {
+	return SelectFirstImageExcluding(posts, nil)
 }
 
-// SelectBestImageExcluding picks the highest-scoring non-NSFW image post from
-// posts, skipping any post whose ID is present in exclude. exclude may be nil.
-// Returns an error if no suitable post is available.
-func SelectBestImageExcluding(posts []Post, exclude map[int]bool) (Post, error) {
-	var best Post
-	found := false
+// SelectFirstImageExcluding picks the first non-NSFW image post from posts,
+// preserving input order and skipping any post whose ID is present in exclude.
+// exclude may be nil. Returns an error if no suitable post is available.
+//
+// Preserving input order lets callers rely on the upstream sort (e.g. the
+// PieFed API's own Hot ranking) instead of re-ranking by raw score.
+func SelectFirstImageExcluding(posts []Post, exclude map[int]bool) (Post, error) {
 	for _, p := range posts {
 		if !p.IsImage() || p.NSFW || exclude[p.ID] {
 			continue
 		}
-		if !found || p.Score > best.Score {
-			best = p
-			found = true
-		}
+		return p, nil
 	}
-	if !found {
-		return Post{}, fmt.Errorf("no non-NSFW image posts found in the fetched page")
-	}
-	return best, nil
+	return Post{}, fmt.Errorf("no non-NSFW image posts found in the fetched page")
 }
