@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/otto-ec/superbowl-service/internal/piefed"
+	"github.com/otto-ec/superbowl-service/internal/lemmy"
 )
 
 func TestBuildCardStructure(t *testing.T) {
-	post := piefed.Post{Title: "Hooty", URL: "https://x/owl.jpg", Author: "owl1"}
+	post := lemmy.Post{Title: "Hooty", URL: "https://x/owl.jpg", Author: "owl1"}
 	payload := BuildCard(post, "Good morning", "superbowl")
 
 	if payload["type"] != "message" {
@@ -51,7 +51,7 @@ func TestPostCardSuccess(t *testing.T) {
 	}))
 	defer server.Close()
 
-	payload := BuildCard(piefed.Post{URL: "https://x/owl.jpg"}, "t", "a")
+	payload := BuildCard(lemmy.Post{URL: "https://x/owl.jpg"}, "t", "a")
 	if err := PostCard(context.Background(), server.URL, payload, server.Client()); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -66,7 +66,7 @@ func TestPostCardErrorOnBadStatus(t *testing.T) {
 	}))
 	defer server.Close()
 
-	payload := BuildCard(piefed.Post{URL: "https://x/owl.jpg"}, "t", "a")
+	payload := BuildCard(lemmy.Post{URL: "https://x/owl.jpg"}, "t", "a")
 	if err := PostCard(context.Background(), server.URL, payload, server.Client()); err == nil {
 		t.Fatal("expected error on 400 response")
 	}

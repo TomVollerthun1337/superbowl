@@ -1,10 +1,9 @@
-// Package piefed reads posts from a PieFed (Lemmy-compatible) instance and
-// selects a random image post.
+// Package piefed reads posts from a Lemmy instance and selects a random image
+// post.
 //
-// PieFed exposes a Lemmy-compatible API under /api/alpha. We use the
-// /api/alpha/post/list endpoint to read posts from a community, then filter
-// for non-NSFW image posts and pick one at random.
-package piefed
+// We use the /api/v3/post/list endpoint to read posts from a community, then
+// filter for non-NSFW image posts and pick one at random.
+package lemmy
 
 import (
 	"context"
@@ -58,7 +57,7 @@ func (p Post) IsImage() bool {
 	return false
 }
 
-// Client reads posts from a PieFed (Lemmy-compatible) instance.
+// Client reads posts from a Lemmy instance.
 type Client struct {
 	instance string
 	http     *http.Client
@@ -88,7 +87,7 @@ type apiResponse struct {
 			APID     string `json:"ap_id"`
 		} `json:"post"`
 		Creator struct {
-			UserName string `json:"user_name"`
+			Name string `json:"name"`
 		} `json:"creator"`
 		Counts struct {
 			Score int `json:"score"`
@@ -98,7 +97,7 @@ type apiResponse struct {
 
 // FetchPosts fetches up to limit posts from community, paging as needed.
 func (c *Client) FetchPosts(ctx context.Context, community, sort string, limit int) ([]Post, error) {
-	endpoint := c.instance + "/api/alpha/post/list"
+	endpoint := c.instance + "/api/v3/post/list"
 	var collected []Post
 	page := 1
 
@@ -140,7 +139,7 @@ func (c *Client) FetchPosts(ctx context.Context, community, sort string, limit i
 				ID:       raw.Post.ID,
 				Title:    raw.Post.Title,
 				URL:      raw.Post.URL,
-				Author:   raw.Creator.UserName,
+				Author:   raw.Creator.Name,
 				NSFW:     raw.Post.NSFW,
 				PostType: raw.Post.PostType,
 				APID:     raw.Post.APID,
@@ -161,12 +160,12 @@ func decodeResponse(resp *http.Response) (apiResponse, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return apiResponse{}, fmt.Errorf("unexpected status %d from PieFed API", resp.StatusCode)
+		return apiResponse{}, fmt.Errorf("unexpected status %d from Lemmy API", resp.StatusCode)
 	}
 
 	var payload apiResponse
 	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
-		return apiResponse{}, fmt.Errorf("failed to decode PieFed response: %w", err)
+		return apiResponse{}, fmt.Errorf("failed to decode Lemmy response: %w", err)
 	}
 	return payload, nil
 }

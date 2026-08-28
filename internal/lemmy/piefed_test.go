@@ -1,4 +1,4 @@
-package piefed
+package lemmy
 
 import (
 	"context"

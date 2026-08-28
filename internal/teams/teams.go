@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/otto-ec/superbowl-service/internal/piefed"
+	"github.com/otto-ec/superbowl-service/internal/lemmy"
 )
 
 const requestTimeout = 20 * time.Second
@@ -19,7 +19,7 @@ const adaptiveCardContentType = "application/vnd.microsoft.card.adaptive"
 
 // BuildCard builds the Teams message payload (an Adaptive Card attachment).
 // The card shows a fixed greeting title, the owl image, and the given text label.
-func BuildCard(post piefed.Post, title, text string) map[string]any {
+func BuildCard(post lemmy.Post, title, text string) map[string]any {
 	altText := post.Title
 	if altText == "" {
 		altText = "A superb owl"

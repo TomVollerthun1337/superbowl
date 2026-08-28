@@ -10,7 +10,7 @@ import (
 
 // Defaults for optional configuration values.
 const (
-	DefaultInstance    = "https://piefed.social"
+	DefaultInstance    = "https://lemmy.world"
 	DefaultCommunity   = "superbowl@lemmy.world"
 	DefaultSort        = "Hot"
 	DefaultFetchLimit  = 200

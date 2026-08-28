@@ -11,13 +11,13 @@ import (
 
 	"github.com/otto-ec/superbowl-service/internal/config"
 	"github.com/otto-ec/superbowl-service/internal/history"
-	"github.com/otto-ec/superbowl-service/internal/piefed"
+	"github.com/otto-ec/superbowl-service/internal/lemmy"
 	"github.com/otto-ec/superbowl-service/internal/teams"
 )
 
 // Run executes one fetch-and-post cycle.
 func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
-	client := piefed.NewClient(cfg.Instance, nil)
+	client := lemmy.NewClient(cfg.Instance, nil)
 
 	logger.Info("fetching posts",
 		"limit", cfg.FetchLimit,
@@ -37,13 +37,13 @@ func Run(ctx context.Context, cfg config.Config, logger *slog.Logger) error {
 	}
 	recent := hist.RecentIDs(now, cfg.DedupWindow)
 
-	post, err := piefed.SelectFirstImageExcluding(posts, recent)
+	post, err := lemmy.SelectFirstImageExcluding(posts, recent)
 	if err != nil {
 		logger.Warn("no fresh image posts after excluding recent history; falling back to first available",
 			"excluded", len(recent),
 			"window", cfg.DedupWindow.String(),
 		)
-		post, err = piefed.SelectFirstImage(posts)
+		post, err = lemmy.SelectFirstImage(posts)
 		if err != nil {
 			return err
 		}

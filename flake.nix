@@ -14,7 +14,7 @@
       {
         devShells.default = pkgs.mkShell {
           packages = with pkgs; [
-            go_1_23
+            go_1_24
             gopls
             gotools        # goimports, godoc, etc.
             golangci-lint
