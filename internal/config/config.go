@@ -15,7 +15,7 @@ const (
 	DefaultSort        = "Hot"
 	DefaultFetchLimit  = 200
 	DefaultCardTitle   = "Good morning"
-	DefaultCardText    = "Ich bin jetzt im Zoom"
+	DefaultCardText    = "Ich bin jetzt in [Zoom (Breakout room 'Teeschnack')](https://eu01web.zoom.us/j/65630049358?pwd=kZ1Um0u4cJopaConnJ53CQVdhyqTcb.1)"
 	DefaultHistoryPath = "superbowl-history.json"
 	DefaultDedupWindow = 90 * 24 * time.Hour
 )

@@ -29,6 +29,9 @@ func TestFromEnvDefaults(t *testing.T) {
 	if cfg.FetchLimit != DefaultFetchLimit {
 		t.Errorf("FetchLimit = %d, want %d", cfg.FetchLimit, DefaultFetchLimit)
 	}
+	if cfg.CardText != DefaultCardText {
+		t.Errorf("CardText = %q, want %q", cfg.CardText, DefaultCardText)
+	}
 	if cfg.DryRun {
 		t.Error("DryRun = true, want false")
 	}
