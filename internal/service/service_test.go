@@ -19,22 +19,27 @@ import (
 // instance and a stubbed Teams webhook.
 func TestRunSmoke(t *testing.T) {
 	piefedServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasSuffix(r.URL.Path, "/api/alpha/post/list") {
+		if r.URL.Path != "/api/v3/post/list" {
 			http.NotFound(w, r)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"posts":[
-			{"post":{"id":1,"title":"Hooty","url":"https://example.com/owl.jpg","nsfw":false,"post_type":"Image","ap_id":"https://x/1"},"creator":{"user_name":"owl1"}},
-			{"post":{"id":2,"title":"NSFW owl","url":"https://example.com/secret.jpg","nsfw":true,"post_type":"Image","ap_id":"https://x/2"},"creator":{"user_name":"owl2"}}
-		]}`))
+		if _, err := w.Write([]byte(`{"posts":[
+			{"post":{"id":1,"title":"Hooty","url":"https://example.com/owl.jpg","nsfw":false,"post_type":"Image","ap_id":"https://x/1"},"creator":{"name":"owl1"}},
+			{"post":{"id":2,"title":"NSFW owl","url":"https://example.com/secret.jpg","nsfw":true,"post_type":"Image","ap_id":"https://x/2"},"creator":{"name":"owl2"}}
+		]}`)); err != nil {
+			t.Errorf("write response: %v", err)
+		}
 	}))
 	defer piefedServer.Close()
 
 	var posted map[string]any
 	teamsServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		b, _ := io.ReadAll(r.Body)
-		json.Unmarshal(b, &posted)
+		if err := json.NewDecoder(r.Body).Decode(&posted); err != nil {
+			t.Errorf("decode Teams request: %v", err)
+			http.Error(w, "invalid request", http.StatusBadRequest)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer teamsServer.Close()
@@ -72,7 +77,9 @@ func TestRunSmoke(t *testing.T) {
 
 func TestRunDryRunDoesNotPost(t *testing.T) {
 	piefedServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte(`{"posts":[{"post":{"id":1,"title":"Hooty","url":"https://example.com/owl.jpg","nsfw":false,"post_type":"Image","ap_id":"x"},"creator":{"user_name":"owl1"}}]}`))
+		if _, err := w.Write([]byte(`{"posts":[{"post":{"id":1,"title":"Hooty","url":"https://example.com/owl.jpg","nsfw":false,"post_type":"Image","ap_id":"x"},"creator":{"name":"owl1"}}]}`)); err != nil {
+			t.Errorf("write response: %v", err)
+		}
 	}))
 	defer piefedServer.Close()
 

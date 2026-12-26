@@ -3,7 +3,6 @@ package teams
 import (
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,8 +44,11 @@ func TestPostCardSuccess(t *testing.T) {
 		if r.Header.Get("Content-Type") != "application/json" {
 			t.Errorf("Content-Type = %q", r.Header.Get("Content-Type"))
 		}
-		b, _ := io.ReadAll(r.Body)
-		json.Unmarshal(b, &received)
+		if err := json.NewDecoder(r.Body).Decode(&received); err != nil {
+			t.Errorf("decode Teams request: %v", err)
+			http.Error(w, "invalid request", http.StatusBadRequest)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer server.Close()

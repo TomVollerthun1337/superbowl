@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -86,10 +87,14 @@ func PostCard(ctx context.Context, webhookURL string, payload map[string]any, ht
 	if err != nil {
 		return fmt.Errorf("failed to post message to Teams webhook: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			slog.ErrorContext(ctx, "failed to close Teams response body", "error", err)
+		}
+	}()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("Teams webhook returned status %d", resp.StatusCode)
+		return fmt.Errorf("teams webhook returned status %d", resp.StatusCode)
 	}
 	return nil
 }

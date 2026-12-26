@@ -114,13 +114,17 @@ func TestFetchPostsPaginates(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		page := r.URL.Query().Get("page")
 		w.Header().Set("Content-Type", "application/json")
+		var body string
 		switch page {
 		case "1":
-			w.Write([]byte(makePostsJSON(0, 50)))
+			body = makePostsJSON(0, 50)
 		case "2":
-			w.Write([]byte(makePostsJSON(50, 10)))
+			body = makePostsJSON(50, 10)
 		default:
-			w.Write([]byte(`{"posts":[]}`))
+			body = `{"posts":[]}`
+		}
+		if _, err := w.Write([]byte(body)); err != nil {
+			t.Errorf("write response: %v", err)
 		}
 	}))
 	defer server.Close()
@@ -142,7 +146,9 @@ func TestFetchPostsRespectsLimit(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		limit := r.URL.Query().Get("limit")
 		n, _ := strconv.Atoi(limit)
-		w.Write([]byte(makePostsJSON(0, n)))
+		if _, err := w.Write([]byte(makePostsJSON(0, n))); err != nil {
+			t.Errorf("write response: %v", err)
+		}
 	}))
 	defer server.Close()
 
@@ -179,7 +185,7 @@ func makePostsJSON(start, count int) string {
 		out += `{"post":{"id":` + strconv.Itoa(idx) +
 			`,"title":"post-` + strconv.Itoa(idx) +
 			`","url":"https://example.com/owl` + strconv.Itoa(idx) + `.jpg","nsfw":false,"post_type":"Image","ap_id":"https://x/` + strconv.Itoa(idx) + `"},` +
-			`"creator":{"user_name":"owl` + strconv.Itoa(idx) + `"}}`
+			`"creator":{"name":"owl` + strconv.Itoa(idx) + `"}}`
 	}
 	out += `]}`
 	return out

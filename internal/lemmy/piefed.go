@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"math/rand"
 	"net/http"
 	"net/url"
@@ -157,7 +158,11 @@ func (c *Client) FetchPosts(ctx context.Context, community, sort string, limit i
 }
 
 func decodeResponse(resp *http.Response) (apiResponse, error) {
-	defer resp.Body.Close()
+	defer func() {
+		if err := resp.Body.Close(); err != nil {
+			slog.Error("failed to close Lemmy response body", "error", err)
+		}
+	}()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return apiResponse{}, fmt.Errorf("unexpected status %d from Lemmy API", resp.StatusCode)
